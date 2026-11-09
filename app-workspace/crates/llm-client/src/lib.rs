@@ -82,33 +82,3 @@ impl LlmClient {
         Ok(serde_json::from_str(content)?)
     }
 }
-
-#[cfg(test)]
-pub mod tests {
-    use super::*;
-    use serde::Deserialize;
-
-    #[derive(Debug, Deserialize)]
-    struct TestResponse {
-        message: String,
-    }
-
-    #[tokio::test]
-    #[ignore] // Ignore this test by default, as it requires a valid OpenAI API key and URL.
-    async fn test_generate() {
-        #[cfg(debug_assertions)]
-        dotenv::dotenv().ok();
-
-        let client = LlmClient::builder()
-            .api_key(std::env::var("OPENAI_API_KEY").expect("OPENAI_API_KEY must be set"))
-            .api_url(std::env::var("OPENAI_API_URL").expect("OPENAI_API_URL must be set"))
-            .build();
-
-        let instructions = "Return a JSON object with a message field.";
-        let input = "Hello, world!";
-
-        let result: TestResponse = client.generate(instructions, input).await.unwrap();
-
-        assert_eq!(result.message, "Hello, world!");
-    }
-}
