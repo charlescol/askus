@@ -9,7 +9,7 @@ pub struct PollRequest {
     pub subject: String,
 
     /// The participants name of the poll, eg ["Alice", "Bob", "Charlie", "Dave"]
-    #[validate(length(min = 4))]
-    #[schema(min_items = 4, example = json!(["Alice", "Bob", "Charlie", "Dave"]))]
+    #[validate(length(min = 2))]
+    #[schema(min_items = 2, example = json!(["Alice", "Bob", "Charlie", "Dave"]))]
     pub participants: Vec<String>,
 }

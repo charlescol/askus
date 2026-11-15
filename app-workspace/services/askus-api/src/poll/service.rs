@@ -1,38 +1,41 @@
 use llm_client::LlmClient;
+use rand::seq::IndexedRandom;
 use telegram_client::TelegramClient;
 use validator::Validate;
 
 use crate::{
-    common::config::{LLMConfig, TelegramConfig},
+    common::config::{Config, PollConfig},
     poll::{error::PollError, models::PollRequest},
 };
-
-const LLM_INSTRUCTIONS: &str = include_str!("../../prompts/askus.md");
 
 pub struct PollService {
     llm_client: LlmClient,
     telegram_client: TelegramClient,
+    poll_config: PollConfig,
+    llm_instructions: String,
 }
 
 impl PollService {
     /// Initialize the service with the given LLM configuration. The service will read the LLM instructions from the file `./prompts/askus.md`.
     /// # Parameters
     /// - `llm_config`: the LLM configuration to use for the service
-    pub fn new(llm_config: LLMConfig, telegram_config: TelegramConfig) -> Self {
+    pub fn new(config: Config) -> Self {
         let llm_client = llm_client::LlmClient::builder()
-            .api_key(llm_config.api_key)
-            .maybe_api_url(llm_config.api_url)
-            .maybe_model(llm_config.model)
+            .api_key(config.llm.api_key)
+            .maybe_api_url(config.llm.api_url)
+            .maybe_model(config.llm.model)
             .build();
 
         let telegram_client = TelegramClient::builder()
-            .bot_token(telegram_config.bot_token)
-            .chat_id(telegram_config.chat_id)
+            .bot_token(config.telegram.bot_token)
+            .chat_id(config.telegram.chat_id)
             .build();
 
         Self {
             llm_client,
             telegram_client,
+            poll_config: config.poll,
+            llm_instructions: config.llm_instructions,
         }
     }
 
@@ -50,7 +53,7 @@ impl PollService {
 
         let poll = self
             .llm_client
-            .generate::<telegram_client::Poll>(&LLM_INSTRUCTIONS, input)
+            .generate::<telegram_client::Poll>(&self.llm_instructions, input)
             .await
             .map_err(|e| PollError::LLMServerError(e))?;
 
@@ -70,5 +73,22 @@ impl PollService {
             .await
             .map_err(|e| PollError::SendPollError(e.to_string()))?;
         Ok(())
+    }
+
+    /// Build a poll request from the poll configuration.
+    /// The request is not guaranteed to be valid.
+    /// `PollRequest::validate` method should be called to validate the request.
+    pub(super) fn build_default_request(&self) -> Result<PollRequest, PollError> {
+        Ok(PollRequest {
+            participants: self.poll_config.participants.clone(),
+            subject: self
+                .poll_config
+                .subjects
+                .choose(&mut rand::rng())
+                .cloned()
+                .ok_or(PollError::CreatePollError(
+                    "Subjects list cannot be empty".into(),
+                ))?,
+        })
     }
 }

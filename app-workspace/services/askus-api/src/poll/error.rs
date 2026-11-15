@@ -8,6 +8,9 @@ pub enum PollError {
     #[error("Invalid poll request: {0}")]
     InvalidPollRequest(String),
 
+    #[error("Error while creating poll {0}")]
+    CreatePollError(String),
+
     #[error("LLM Server Error: {0}")]
     LLMServerError(#[from] anyhow::Error),
 
@@ -26,6 +29,7 @@ impl From<PollError> for ApiError {
             PollError::LLMServerError(_) => ApiError::Internal,
             PollError::InvalidPollResponse(_) => ApiError::Internal,
             PollError::SendPollError(_) => ApiError::Internal,
+            PollError::CreatePollError(_) => ApiError::Internal,
         }
     }
 }

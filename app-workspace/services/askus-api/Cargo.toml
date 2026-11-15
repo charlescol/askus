@@ -22,6 +22,7 @@ serde_json = { workspace = true }
 validator = { workspace = true, features = ["derive"] }
 anyhow = { workspace = true }
 dotenv = { workspace = true }
+rand = { workspace = true }
 
 [dev-dependencies]
 reqwest = { workspace = true, features = ["json", "blocking"] }

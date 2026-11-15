@@ -7,3 +7,4 @@ edition = "2024"
 thiserror = { workspace = true }
 serde_yaml = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
+toml.workspace = true

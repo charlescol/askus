@@ -22,6 +22,17 @@ impl ConfigLoader {
             .map_err(|e| ConfigError::MissingRequiredEnvironmentVariable(format!("{key}: {e}")))
     }
 
+    /// Load an environment variable or return a default value if it is not set.
+    /// # Parameters
+    /// - `key`: the environment variable key
+    /// - `default`: the default value
+    ///
+    /// # Returns
+    /// - The environment variable value if set, otherwise the default value.
+    pub fn load_or_default(key: &str, default: &str) -> String {
+        std::env::var(key).unwrap_or(default.to_string())
+    }
+
     /// Try to parse an environment variable as the specified type.
     /// # Parameters
     /// - `key`: the environment variable key
@@ -102,6 +113,22 @@ impl ConfigLoader {
             .map_err(|_| ConfigError::ConfigFileNotFound(path.to_string()))?;
         let config: T =
             serde_yaml::from_str(&file).map_err(|_| ConfigError::ParseError(path.to_string()))?;
+        Ok(config)
+    }
+
+    /// Load a TOML config file.
+    /// # Parameters
+    /// - `path`: the path to the config file.
+    ///     
+    /// # Returns
+    /// - `Ok(T)` if the config was successfully loaded.
+    /// - `Err(ConfigError)` if the config could not be loaded.
+    pub fn load_toml_config<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, ConfigError> {
+        println!("Current directory: {:?}", std::env::current_dir());
+        let file = fs::read_to_string(path)
+            .map_err(|_| ConfigError::ConfigFileNotFound(path.to_string()))?;
+        let config: T =
+            toml::from_str(&file).map_err(|_| ConfigError::ParseError(path.to_string()))?;
         Ok(config)
     }
 }

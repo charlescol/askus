@@ -20,10 +20,7 @@ pub async fn run_server(listener: TcpListener) -> std::io::Result<()> {
 
     let config = Config::new().expect("Failed to load configuration");
 
-    let poll_service = web::Data::new(crate::poll::service::PollService::new(
-        config.llm,
-        config.telegram,
-    ));
+    let poll_service = web::Data::new(crate::poll::service::PollService::new(config));
 
     HttpServer::new(move || {
         let mut openapi = OpenApi::default();
