@@ -13,8 +13,10 @@ pub struct Poll {
     #[validate(length(min = 2))]
     pub options: Vec<String>,
     #[builder(default = false)]
+    #[serde(default)]
     pub is_anonymous: bool,
     #[builder(default = false)]
+    #[serde(default)]
     pub allows_multiple_answers: bool,
 }
 
