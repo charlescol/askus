@@ -1,21 +1,18 @@
-# AskUs Daily Poll
+# Apps & Infrastructure
 
-An automated NestJS bot that generates a fun daily question with OpenAI and publishes it as a native Telegram poll.
-Built for private friend groups, with rotating themes, anonymous voting, and duplicate-question prevention.
+A collection of applications designed to make Telegram group conversations more interactive and entertaining.
 
-## Repository structure
+This repository contains the applications and the infrastructure used to run them.
 
-```
+## Structure
+
+```text
 .
-├── app/        # Main NestJS application
-├── infra/      # Infrastructure as code (Terraform)
+├── app-workspace/    # Applications and shared libraries
+└── infra/            # Infrastructure as code
 ```
 
-## Setup and start locally
+## Documentation
 
-Create a `.env.local` file in the `app/env` directory (see `.env.example` for an example).
-
-```bash
-cd app && yarn install
-yarn run start:dev
-```
+- [App Workspace](./app-workspace/README.md) — Application development.
+- [Infrastructure](./infra/README.md) — Infrastructure and deployment.
