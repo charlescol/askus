@@ -89,7 +89,10 @@ impl PollService {
                 .client
                 .get_display_names()
                 .await
-                .map_err(|e| PollError::GetMembersError(e.to_string()))?,
+                .map_err(|e| PollError::GetMembersError(e.to_string()))?
+                .into_iter()
+                .filter(|name| !self.poll_config.exclude.contains(name))
+                .collect(),
         };
 
         let subject = match request.subject {

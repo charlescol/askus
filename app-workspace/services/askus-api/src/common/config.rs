@@ -27,7 +27,7 @@ pub struct MatrixConfig {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct PollConfig {
-    pub participants: Vec<String>,
+    pub exclude: Vec<String>,
     pub subjects: Vec<String>,
 }
 
