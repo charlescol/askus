@@ -64,10 +64,10 @@ impl PollService {
         Ok(poll)
     }
 
-    /// Send a poll to the Telegram API.
+    /// Send a poll to the Matrix API.
     /// This service assumes the `Poll::validate` method has been called before calling this method.
     /// # Parameters
-    /// - `poll`: the poll to send to the Telegram API
+    /// - `poll`: the poll to send to the Matrix API
     pub(super) async fn send_poll(&self, poll: matrix_client::Poll) -> Result<(), PollError> {
         self.client
             .send_poll(&poll)

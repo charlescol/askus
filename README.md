@@ -1,6 +1,6 @@
 # Apps & Infrastructure
 
-A collection of applications designed to make Telegram group conversations more interactive and entertaining.
+A collection of applications designed to make Matrix group conversations more interactive and entertaining.
 
 This repository contains the applications and the infrastructure used to run them.
 

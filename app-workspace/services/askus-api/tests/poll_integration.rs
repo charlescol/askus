@@ -43,7 +43,7 @@ pub static SERVER_URL: LazyLock<String> = LazyLock::new(|| {
 });
 
 #[tokio::test]
-#[ignore = "Requires OpenAI and Telegram API access"]
+#[ignore = "Requires OpenAI and Matrix API access"]
 async fn test_create_poll() {
     let client = reqwest::Client::new();
 

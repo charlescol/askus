@@ -12,7 +12,7 @@ A Rust workspace containing backend services and reusable libraries for multiple
 │   └── debate-api/       # Debate REST API
 └── crates/
     ├── llm-client/       # LLM API client
-    ├── telegram-client/  # Telegram Bot API client
+    ├── matrix-client/    # Matrix Bot API client
     └── init-config/      # Environment configuration utilities
 ```
 
