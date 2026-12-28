@@ -6,7 +6,7 @@ edition = "2024"
 [dependencies]
 llm-client = { workspace = true }
 init-config = { workspace = true }
-telegram-client = { workspace = true }
+matrix-client = { workspace = true }
 
 tokio = { workspace = true, features = ["full"] }
 actix-web = { workspace = true }

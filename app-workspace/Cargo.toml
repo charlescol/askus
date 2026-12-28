@@ -7,12 +7,14 @@ members = [
     "services/debate-api",
     "crates/init-config",
     "crates/telegram-client",
+    "crates/matrix-client",
 ]
 
 [workspace.dependencies]
 init-config = { path = "crates/init-config" }
 llm-client = { path = "crates/llm-client" }
 telegram-client = { path = "crates/telegram-client" }
+matrix-client = { path = "crates/matrix-client" }
 
 anyhow = "1.0.104"
 thiserror = "2.0"

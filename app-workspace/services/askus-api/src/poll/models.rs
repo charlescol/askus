@@ -1,15 +1,38 @@
 use serde::{Deserialize, Serialize};
 use validator::Validate;
 
-#[derive(Debug, Serialize, Deserialize, Validate, utoipa::ToSchema)]
-pub struct PollRequest {
-    /// The subject of the poll, eg "Friends night"
+use crate::poll::{dto::PollRequest, error::PollError};
+
+#[derive(Debug, Clone, Serialize, Deserialize, Validate)]
+pub struct PollInput {
     #[validate(length(min = 1))]
-    #[schema(min_length = 1, example = "Friends night")]
     pub subject: String,
 
-    /// The participants name of the poll, eg ["Alice", "Bob", "Charlie", "Dave"]
     #[validate(length(min = 2))]
-    #[schema(min_items = 2, example = json!(["Alice", "Bob", "Charlie", "Dave"]))]
     pub participants: Vec<String>,
+}
+
+impl TryFrom<PollRequest> for PollInput {
+    type Error = PollError;
+
+    fn try_from(request: PollRequest) -> Result<Self, Self::Error> {
+        let participants = request
+            .participants
+            .ok_or_else(|| PollError::InvalidPollRequest("Missing participants".to_string()))?;
+
+        let subject = request
+            .subject
+            .ok_or_else(|| PollError::InvalidPollRequest("Missing subject".to_string()))?;
+
+        let input = Self {
+            subject,
+            participants,
+        };
+
+        input
+            .validate()
+            .map_err(|e| PollError::InvalidPollRequest(e.to_string()))?;
+
+        Ok(input)
+    }
 }

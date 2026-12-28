@@ -11,6 +11,9 @@ pub enum PollError {
     #[error("Error while creating poll {0}")]
     CreatePollError(String),
 
+    #[error("Error while fetching members display names: {0}")]
+    GetMembersError(String),
+
     #[error("LLM Server Error: {0}")]
     LLMServerError(#[from] anyhow::Error),
 
@@ -30,6 +33,7 @@ impl From<PollError> for ApiError {
             PollError::InvalidPollResponse(_) => ApiError::Internal,
             PollError::SendPollError(_) => ApiError::Internal,
             PollError::CreatePollError(_) => ApiError::Internal,
+            PollError::GetMembersError(_) => ApiError::Internal,
         }
     }
 }

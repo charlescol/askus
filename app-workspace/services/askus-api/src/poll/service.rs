@@ -1,16 +1,16 @@
 use llm_client::LlmClient;
+use matrix_client::MatrixClient;
 use rand::seq::IndexedRandom;
-use telegram_client::TelegramClient;
 use validator::Validate;
 
 use crate::{
     common::config::{Config, PollConfig},
-    poll::{error::PollError, models::PollRequest},
+    poll::{dto::PollRequest, error::PollError, models::PollInput},
 };
 
 pub struct PollService {
     llm_client: LlmClient,
-    telegram_client: TelegramClient,
+    client: MatrixClient,
     poll_config: PollConfig,
     llm_instructions: String,
 }
@@ -26,14 +26,15 @@ impl PollService {
             .maybe_model(config.llm.model)
             .build();
 
-        let telegram_client = TelegramClient::builder()
-            .bot_token(config.telegram.bot_token)
-            .chat_id(config.telegram.chat_id)
+        let matrix_client = MatrixClient::builder()
+            .access_token(config.matrix.access_token)
+            .room_id(config.matrix.room_id)
+            .maybe_api_base_url(config.matrix.api_base_url)
             .build();
 
         Self {
             llm_client,
-            telegram_client,
+            client: matrix_client,
             poll_config: config.poll,
             llm_instructions: config.llm_instructions,
         }
@@ -46,14 +47,14 @@ impl PollService {
     /// - `request`: the poll request to send to the LLM API
     pub(super) async fn generate_poll(
         &self,
-        request: PollRequest,
-    ) -> Result<telegram_client::Poll, PollError> {
+        request: PollInput,
+    ) -> Result<matrix_client::Poll, PollError> {
         let input = &serde_json::to_string(&request)
             .map_err(|e| PollError::InvalidPollRequest(e.to_string()))?;
 
         let poll = self
             .llm_client
-            .generate::<telegram_client::Poll>(&self.llm_instructions, input)
+            .generate::<matrix_client::Poll>(&self.llm_instructions, input)
             .await
             .map_err(|e| PollError::LLMServerError(e))?;
 
@@ -67,21 +68,33 @@ impl PollService {
     /// This service assumes the `Poll::validate` method has been called before calling this method.
     /// # Parameters
     /// - `poll`: the poll to send to the Telegram API
-    pub(super) async fn send_poll(&self, poll: telegram_client::Poll) -> Result<(), PollError> {
-        self.telegram_client
+    pub(super) async fn send_poll(&self, poll: matrix_client::Poll) -> Result<(), PollError> {
+        self.client
             .send_poll(&poll)
             .await
             .map_err(|e| PollError::SendPollError(e.to_string()))?;
         Ok(())
     }
 
-    /// Build a poll request from the poll configuration.
-    /// The request is not guaranteed to be valid.
-    /// `PollRequest::validate` method should be called to validate the request.
-    pub(super) fn build_default_request(&self) -> Result<PollRequest, PollError> {
-        Ok(PollRequest {
-            participants: self.poll_config.participants.clone(),
-            subject: self
+    /// Resolve a poll request by filling in missing fields with default values or fetching them from the Matrix API.
+    /// # Parameters
+    /// - `request`: the poll request to resolve
+    pub(super) async fn resolve_request(
+        &self,
+        request: PollRequest,
+    ) -> Result<PollInput, PollError> {
+        let participants = match request.participants {
+            Some(participants) => participants,
+            None => self
+                .client
+                .get_display_names()
+                .await
+                .map_err(|e| PollError::GetMembersError(e.to_string()))?,
+        };
+
+        let subject = match request.subject {
+            Some(subject) => subject,
+            None => self
                 .poll_config
                 .subjects
                 .choose(&mut rand::rng())
@@ -89,6 +102,10 @@ impl PollService {
                 .ok_or(PollError::CreatePollError(
                     "Subjects list cannot be empty".into(),
                 ))?,
+        };
+        Ok(PollInput {
+            participants,
+            subject,
         })
     }
 }

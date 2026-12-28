@@ -7,7 +7,7 @@ use serde::Deserialize;
 #[derive(Debug, Clone)]
 pub struct Config {
     pub llm: LLMConfig,
-    pub telegram: TelegramConfig,
+    pub matrix: MatrixConfig,
     pub poll: PollConfig,
     pub llm_instructions: String,
 }
@@ -19,9 +19,10 @@ pub struct LLMConfig {
     pub model: Option<String>,
 }
 #[derive(Debug, Clone)]
-pub struct TelegramConfig {
-    pub bot_token: String,
-    pub chat_id: i64,
+pub struct MatrixConfig {
+    pub access_token: String,
+    pub room_id: String,
+    pub api_base_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -41,9 +42,10 @@ impl Config {
                 api_url: ConfigLoader::optional_env_var("OPENAI_API_URL"),
                 model: ConfigLoader::optional_env_var("OPENAI_MODEL"),
             },
-            telegram: TelegramConfig {
-                bot_token: ConfigLoader::load_or_fail("TELEGRAM_BOT_TOKEN")?,
-                chat_id: ConfigLoader::try_parse_env_var("TELEGRAM_CHAT_ID")?,
+            matrix: MatrixConfig {
+                access_token: ConfigLoader::load_or_fail("MATRIX_ACCESS_TOKEN")?,
+                room_id: ConfigLoader::load_or_fail("MATRIX_ROOM_ID")?,
+                api_base_url: ConfigLoader::optional_env_var("MATRIX_API_BASE_URL"),
             },
             poll: ConfigLoader::load_toml_config(&ConfigLoader::load_or_default(
                 "POLL_CONFIG_PATH",
