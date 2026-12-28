@@ -2,7 +2,6 @@ use std::{net::TcpListener, sync::LazyLock, thread, time::Duration};
 
 use askus_api::server::run_server;
 use reqwest::StatusCode;
-use serde_json::json;
 
 /// Stores the address of the server.
 /// This is a workaround for the fact that the server needs to be running before the tests are run.
@@ -49,15 +48,6 @@ async fn test_create_poll() {
 
     let response = client
         .post(format!("{}/api/v1/poll", *SERVER_URL))
-        .json(&json!({
-            "subject": "Friends night",
-            "participants": [
-                "Alice",
-                "Bob",
-                "Charlie",
-                "Dave"
-            ]
-        }))
         .send()
         .await
         .expect("Failed to send HTTP request");
