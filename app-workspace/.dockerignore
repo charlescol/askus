@@ -1,0 +1,51 @@
+# Rust build artifacts
+
+target/
+\*\*/target/
+
+# Lock files
+
+\*_/_.lock
+
+# Git
+
+.git/
+.gitignore
+
+# Environment variables and secrets
+
+.env
+.env.\*
+!.env.example
+
+# IDE
+
+.idea/
+.vscode/ \*_/_.swp
+
+# Logs
+
+\*_/_.log
+logs/
+
+# Temporary files
+
+tmp/
+temp/ \*_/_.tmp
+
+# OS files
+
+.DS_Store
+Thumbs.db
+
+# Coverage
+
+coverage/
+**/\*.profraw
+**/\*.profdata
+
+# macOS metadata
+
+**/.\_\*
+**/.DS_Store
+\*\*/\_\_MACOSX/
