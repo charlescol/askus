@@ -1,0 +1,12 @@
+exclude = []
+
+subjects = [
+    "Politique",
+    "Religion",
+    "Immigration",
+    "Féminisme",
+    "Racisme",
+    "Argent",
+    "Sexualité",
+    "Infidélité",
+]
