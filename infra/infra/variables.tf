@@ -20,8 +20,12 @@ variable "cloud_run_name" {
   default     = "app"
 }
 
-variable "cloud_run_image" {
-  description = "Public Docker Hub image"
+variable "cloud_run_initial_image" {
   type        = string
+  description = "Container image used when initially creating the service."
 }
 
+variable "matrix_room_id" {
+  description = "Matrix room ID used by Askus."
+  type        = string
+}

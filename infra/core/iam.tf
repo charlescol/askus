@@ -13,9 +13,7 @@ resource "google_project_iam_member" "terraform_roles" {
 }
 resource "google_project_iam_member" "container_deployer_roles" {
   for_each = toset([
-    "roles/artifactregistry.writer",
-    "roles/run.admin",
-    "roles/serviceusage.serviceUsageConsumer",
+    "roles/run.developer",
     "roles/iam.serviceAccountUser",
   ])
 
@@ -24,3 +22,12 @@ resource "google_project_iam_member" "container_deployer_roles" {
   member  = "serviceAccount:${google_service_account.container_deployer.email}"
 }
 
+resource "google_secret_manager_secret_iam_member" "app" {
+  for_each = google_secret_manager_secret.app
+
+  project   = var.project_id
+  secret_id = each.value.secret_id
+
+  role   = "roles/secretmanager.secretAccessor"
+  member = "serviceAccount:${data.google_service_account.cloud_run_runtime.email}"
+}

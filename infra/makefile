@@ -34,12 +34,10 @@ activate_apis: ## Activate required APIs
 		iam.googleapis.com \
 		cloudresourcemanager.googleapis.com \
 		serviceusage.googleapis.com \
-		artifactregistry.googleapis.com \
-		container.googleapis.com \
+		run.googleapis.com \
+		cloudscheduler.googleapis.com \
 		storage.googleapis.com \
-		orgpolicy.googleapis.com \
 		secretmanager.googleapis.com \
-		compute.googleapis.com \
 		--project=$(PROJECT_ID)
 	@echo "Waiting for API propagation..." && sleep 30
 
@@ -98,12 +96,10 @@ destroy_all: ## Destroy all resources
 		iam.googleapis.com \
 		cloudresourcemanager.googleapis.com \
 		serviceusage.googleapis.com \
-		artifactregistry.googleapis.com \
-		container.googleapis.com \
+		run.googleapis.com \
+		cloudscheduler.googleapis.com \
 		storage.googleapis.com \
-		orgpolicy.googleapis.com \
 		secretmanager.googleapis.com \
-		compute.googleapis.com \
 		--project=$(PROJECT_ID) \
 		--force
 
